@@ -387,6 +387,30 @@ function updateBar(){
   document.getElementById("bar-send").href = wa(msg);
 }
 updateBar();
+
+/* QR das etiquetas: ?a=maat (ou ?a=maat,ib) adiciona a peça à lista e mostra um aviso */
+(function addFromQR(){
+  const q = new URLSearchParams(location.search).get("a");
+  if (!q) return;
+  const added = q.split(",").map(s => PIECES.find(p => p.id === s.trim())).filter(Boolean);
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (!added.length) return;
+  added.forEach(p => {
+    picked.add(p.id);
+    const b = document.getElementById("want-" + p.id);
+    if (b) { b.setAttribute("aria-pressed", "true"); b.querySelector(".lbl").textContent = "Na sua lista"; }
+  });
+  save(); updateBar();
+  const t = document.createElement("div");
+  t.setAttribute("role", "status");
+  t.textContent = (added.length > 1 ? "Adicionadas à sua lista: " : "Adicionado à sua lista: ") + added.map(p => cap(p.kind) + " " + p.name).join(", ");
+  t.style.cssText = "position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:60;margin:0 auto;max-width:420px;" +
+    "padding:14px 18px;background:var(--plum);color:var(--ivory);border:1px solid var(--popcorn);border-radius:12px;" +
+    "font:500 15px/1.35 var(--body);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .4s;opacity:0";
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.style.opacity = "1");
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 3200);
+})();
 document.getElementById("cta-bespoke").href = wa("Olá! Vi o catálogo da MUT e queria conversar sobre uma peça sob medida.");
 
 
