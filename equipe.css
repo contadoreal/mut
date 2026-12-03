@@ -1,0 +1,82 @@
+:root{--night:#1E1317;--plum:#3D2B2E;--card:#2A1C20;--line:#563E43;--pop:#F5DC96;--ivory:#EDE3CF;--muted:#B5A497;--dim:#8C7B72}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--ivory);font-family:Jost,"Avenir Next",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 16px) 20px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--pop)}
+.brand span{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:20px;letter-spacing:.24em}
+.sub{font-size:13px;color:var(--muted)}
+.view{flex:1;display:flex;flex-direction:column}
+.h{margin:0;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:32px;line-height:1.1;color:var(--pop)}
+.mut{color:var(--muted)}
+.pad{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
+.spacer{flex:1}
+.err{margin:0;color:#F2B8A8;font-size:14px;min-height:0}
+.err:empty{display:none}
+.primary{height:56px;border:0;border-radius:12px;background:var(--pop);color:var(--night);font-size:17px;font-weight:600;width:100%;cursor:pointer}
+.primary:disabled{opacity:.6}
+.link{height:44px;border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer}
+:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* login */
+.login{padding:32px 20px;display:flex;flex-direction:column;gap:16px}
+.login label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+input{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-size:17px}
+/* caixa */
+.itens{list-style:none;margin:0;padding:4px 20px 0}
+.itens li{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.it{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nome{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:24px;line-height:1;color:var(--pop)}
+.det{font-size:13px;color:var(--muted)}
+.preco{font-size:17px;font-weight:500;white-space:nowrap}
+.x{width:44px;height:44px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vazio{margin:0;padding:28px 20px 0;color:var(--muted);font-size:15px}
+.ler{width:100%;height:52px;border-radius:12px;border:1.5px dashed var(--pop);background:none;color:var(--pop);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.leitor{display:flex;flex-direction:column;gap:10px}
+#cam{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:240px}
+.cod{display:flex;gap:8px}
+.cod input{flex:1;min-width:0}
+.cod button{height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--pop);background:none;color:var(--pop);font-weight:600}
+.totais{padding:18px 20px calc(env(safe-area-inset-bottom) + 24px);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.row.big{align-items:baseline;font-size:16px}
+.num{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:44px;line-height:1;color:var(--pop);font-variant-numeric:lining-nums}
+.desc{display:flex;gap:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{height:44px;width:44px;border:0;background:none;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pop);color:var(--night);font-weight:600}
+.desc input{width:112px;height:44px;text-align:right}
+/* vendido */
+.ok{align-items:center;text-align:center;padding-top:40px;gap:14px}
+.ok .pad{width:100%;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.check{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--pop);color:var(--pop);display:flex;align-items:center;justify-content:center}
+.lista{margin:8px 0 0;width:calc(100% - 56px);border-top:1px solid var(--line);text-align:left}
+.lista div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lista div.big{border-bottom:0;font-weight:600;font-size:17px;align-items:baseline}
+.lista div.big dd{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;color:var(--pop)}
+.lista dd{margin:0}
+.lista .mut{color:var(--muted)}
+/* gestão */
+.wrap{padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+.hero{background:var(--plum);border:1px solid var(--line);border-radius:12px;padding:16px}
+.hero .num{font-size:40px}
+.grid{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.grid dt{font-size:12px;color:var(--muted)}
+.grid dd{margin:4px 0 0;font-size:18px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;font-size:13px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--pop);border-color:var(--pop);color:var(--night);font-weight:600}
+.pecas{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pecas li{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pecas .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pecas .l1 b{font-weight:500;font-size:16px}
+.pecas .l1 small{color:var(--muted);font-size:13px}
+.tag{font-size:12px;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.vendida{background:var(--muted);color:var(--night)}
+.tag.estoque{border:1px solid var(--pop);color:var(--pop)}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px}
+.vals span span{display:block;color:var(--muted);font-size:11px}
+.sec{height:48px;border-radius:12px;border:1px solid var(--line);background:none;font-size:15px;width:100%;cursor:pointer}

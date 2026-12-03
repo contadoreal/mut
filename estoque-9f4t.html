@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E1317">
+<title>Estoque MUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script src="equipe.js"></script>
+<link rel="stylesheet" href="equipe.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true"><path d="M7 10.6 A8 8 0 0 1 23 10.6 Z" fill="currentColor"/><rect x="0" y="12" width="30" height="1.6" fill="currentColor"/></svg><span>MUT</span></div>
+  <span class="sub">Estoque e vendas</span>
+</header>
+
+<main id="v-login" class="view" hidden>
+  <form id="f-login" class="login">
+    <h1 class="h">Entrar</h1>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="login-err" role="alert"></p>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+</main>
+
+<main id="v-dados" class="view" hidden>
+  <div class="wrap">
+    <h1 class="h">Estoque e vendas</h1>
+    <div class="hero"><span class="mut" style="font-size:13px">Lucro até agora</span><div class="num" id="k-lucro">—</div><span class="mut" style="font-size:13px" id="k-vendas"></span></div>
+    <dl class="grid">
+      <div><dt>Faturado</dt><dd id="k-fat">—</dd></div>
+      <div><dt>Custo do que vendeu</dt><dd id="k-custo">—</dd></div>
+      <div><dt>Descontos dados</dt><dd id="k-desc">—</dd></div>
+      <div><dt>Em estoque</dt><dd id="k-est">—</dd></div>
+    </dl>
+    <div class="chips" role="group" aria-label="Filtrar peças">
+      <button type="button" data-f="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-f="estoque" aria-pressed="false">Em estoque</button>
+      <button type="button" data-f="vendida" aria-pressed="false">Vendidas</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <ul class="pecas" id="lista"></ul>
+    <button class="sec" id="b-csv" type="button">Baixar planilha</button>
+    <button class="link" id="b-sair" type="button">Sair</button>
+  </div>
+</main>
+
+<script>
+const sb = mutClient();
+const $ = id => document.getElementById(id);
+const brl = v => "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const n2 = v => Number(v).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let pecas = [], venda = {}, filtro = "todas";
+
+function show(v){ document.querySelectorAll(".view").forEach(e => e.hidden = e.id !== v); }
+
+async function start(){
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { show("v-login"); return; }
+  show("v-dados"); carregar();
+}
+$("f-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const { error } = await sb.auth.signInWithPassword({ email: f.get("email"), password: f.get("senha") });
+  if (error) { $("login-err").textContent = "E-mail ou senha não conferem."; return; }
+  e.target.reset(); start();
+});
+$("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); show("v-login"); });
+
+async function carregar(){
+  $("err").textContent = "";
+  const [p, it, v] = await Promise.all([
+    sb.from("pecas").select("*").order("codigo"),
+    sb.from("venda_itens").select("*"),
+    sb.from("vendas").select("id,criado_em,desfeita")
+  ]);
+  if (p.error || it.error || v.error) { $("err").textContent = "Não consegui carregar o estoque. Confira a internet e recarregue."; return; }
+  const vend = Object.fromEntries(v.data.map(x => [x.id, x]));
+  venda = {};
+  it.data.filter(x => vend[x.venda_id] && !vend[x.venda_id].desfeita).forEach(x => { venda[x.codigo] = { ...x, quando: vend[x.venda_id].criado_em }; });
+  pecas = p.data;
+  const vendidos = Object.values(venda);
+  const fat = vendidos.reduce((s, x) => s + Number(x.valor), 0);
+  const custo = vendidos.reduce((s, x) => s + Number(x.custo), 0);
+  const desc = vendidos.reduce((s, x) => s + Number(x.desconto), 0);
+  const est = pecas.filter(x => x.status === "estoque");
+  const nv = new Set(vendidos.map(x => x.venda_id)).size;
+  $("k-lucro").textContent = brl(fat - custo);
+  $("k-vendas").textContent = `${nv} ${nv === 1 ? "venda" : "vendas"} · ${vendidos.length} ${vendidos.length === 1 ? "peça" : "peças"}`;
+  $("k-fat").textContent = brl(fat);
+  $("k-custo").textContent = brl(custo);
+  $("k-desc").textContent = brl(desc);
+  $("k-est").textContent = `${est.length} ${est.length === 1 ? "peça" : "peças"} · ${brl(est.reduce((s, x) => s + Number(x.preco), 0))}`;
+  lista();
+}
+
+function lista(){
+  const ul = $("lista"); ul.innerHTML = "";
+  pecas.filter(p => filtro === "todas" || p.status === filtro).forEach(p => {
+    const v = venda[p.codigo];
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="l1"><b></b><span class="tag ${p.status}"></span></div><div class="vals"></div>`;
+    li.querySelector("b").textContent = p.tipo + " " + p.nome + " ";
+    const sm = document.createElement("small"); sm.textContent = [p.codigo, p.descricao, p.peso_g ? String(p.peso_g).replace(".", ",") + " g" : ""].filter(Boolean).join(" · ");
+    li.querySelector("b").appendChild(sm);
+    li.querySelector(".tag").textContent = p.status === "vendida" ? "Vendida" : "Em estoque";
+    const cols = [["Custo", n2(p.custo)], ["Etiqueta", n2(p.preco)]];
+    if (v) cols.push(["Desconto", n2(v.desconto)], ["Lucro", n2(v.valor - v.custo)]);
+    else cols.push(["Margem", (p.preco / Math.max(p.custo, 1)).toFixed(1).replace(".", ",") + "×"]);
+    li.querySelector(".vals").innerHTML = cols.map(() => "<span><span></span></span>").join("");
+    li.querySelectorAll(".vals > span").forEach((s, i) => { s.firstChild.textContent = cols[i][0]; s.append(cols[i][1]); });
+    ul.appendChild(li);
+  });
+}
+document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll(".chips button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  lista();
+}));
+
+$("b-csv").addEventListener("click", () => {
+  const cab = ["Código","Peça","Descrição","Peso (g)","Custo","Preço etiqueta","Status","Data da venda","Desconto","Valor vendido","Lucro"];
+  const lin = pecas.map(p => { const v = venda[p.codigo]; return [p.codigo, p.tipo + " " + p.nome, p.descricao || "", p.peso_g ?? "", n2(p.custo), n2(p.preco), p.status === "vendida" ? "Vendida" : "Em estoque",
+    v ? new Date(v.quando).toLocaleDateString("pt-BR") : "", v ? n2(v.desconto) : "", v ? n2(v.valor) : "", v ? n2(v.valor - v.custo) : ""]; });
+  const csv = [cab, ...lin].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type: "text/csv"}));
+  a.download = "estoque-mut-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+});
+
+start();
+</script>
+</body>
+</html>
