@@ -107,7 +107,7 @@ function lista(){
     const li = document.createElement("li");
     li.innerHTML = `<div class="l1"><b></b><span class="tag ${p.status}"></span></div><div class="vals"></div>`;
     li.querySelector("b").textContent = p.tipo + " " + p.nome + " ";
-    const sm = document.createElement("small"); sm.textContent = [p.codigo, p.descricao, p.peso_g ? String(p.peso_g).replace(".", ",") + " g" : ""].filter(Boolean).join(" · ");
+    const sm = document.createElement("small"); sm.textContent = [p.codigo, p.descricao, p.peso_g ? String(p.peso_g).replace(".", ",") + " g" : "", p.ref_folha ? "ref. " + p.ref_folha : ""].filter(Boolean).join(" · ");
     li.querySelector("b").appendChild(sm);
     li.querySelector(".tag").textContent = p.status === "vendida" ? "Vendida" : "Em estoque";
     const cols = [["Custo", n2(p.custo)], ["Etiqueta", n2(p.preco)]];
@@ -125,8 +125,8 @@ document.querySelectorAll(".chips button").forEach(b => b.addEventListener("clic
 }));
 
 $("b-csv").addEventListener("click", () => {
-  const cab = ["Código","Peça","Descrição","Peso (g)","Custo","Preço etiqueta","Status","Data da venda","Desconto","Valor vendido","Lucro"];
-  const lin = pecas.map(p => { const v = venda[p.codigo]; return [p.codigo, p.tipo + " " + p.nome, p.descricao || "", p.peso_g ?? "", n2(p.custo), n2(p.preco), p.status === "vendida" ? "Vendida" : "Em estoque",
+  const cab = ["Código","Peça","Descrição","Peso (g)","Custo","Preço etiqueta","Status","Ref. pedido","Data da venda","Desconto","Valor vendido","Lucro"];
+  const lin = pecas.map(p => { const v = venda[p.codigo]; return [p.codigo, p.tipo + " " + p.nome, p.descricao || "", p.peso_g ?? "", n2(p.custo), n2(p.preco), p.status === "vendida" ? "Vendida" : "Em estoque", p.ref_folha || "",
     v ? new Date(v.quando).toLocaleDateString("pt-BR") : "", v ? n2(v.desconto) : "", v ? n2(v.valor) : "", v ? n2(v.valor - v.custo) : ""]; });
   const csv = [cab, ...lin].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
   const a = document.createElement("a");
