@@ -80,3 +80,8 @@ input{height:48px;border:1px solid var(--line);border-radius:10px;background:var
 .vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px}
 .vals span span{display:block;color:var(--muted);font-size:11px}
 .sec{height:48px;border-radius:12px;border:1px solid var(--line);background:none;font-size:15px;width:100%;cursor:pointer}
+.escolha{display:grid;gap:10px;margin-top:12px}
+#escolha-b{display:grid;gap:8px}
+.escolha .sec{height:auto;min-height:56px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;color:var(--ivory)}
+.escolha .sec .t{font-weight:600}
+.escolha .sec small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
